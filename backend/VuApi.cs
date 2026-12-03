@@ -39,7 +39,7 @@ class VuApi : IVuApi
 
         using Stream stream = await response.Content.ReadAsStreamAsync();
 
-        return await JsonSerializer.DeserializeAsync<T>(stream, JsonOptions);
+        return await JsonSerializer.DeserializeAsync<T>(stream, JsonOptions) ?? throw new JsonException("VU API returned null");
     }
 
     public async Task<List<Department>> GetDepartments()
@@ -88,7 +88,6 @@ class VuApi : IVuApi
         }, StaticDataLifetime);
     }
 
-    // [TODO] filter out first element "Studiju programa" and empty elements "" 
     public async Task<string> GetPrograms(string department, int studyTypeId)
     {
         string url = department + "/ajax_program_select_choices/11/?study_type_id=" + studyTypeId;
@@ -102,14 +101,17 @@ class VuApi : IVuApi
 
             foreach (List<string?> item in programResponse.ProgramsList)
             {
-                programs.Add(item[1]);
+                string? program = item[1];
+                if (!string.IsNullOrWhiteSpace(program))
+                {
+                    programs.Add(program);
+                }
             }
 
             return JsonSerializer.Serialize(programs);
         }, StaticDataLifetime);
     }
 
-    // [TODO] filter out first element "Kursas"
     public async Task<string> GetCourses(string department, int studyTypeId, string programName)
     {
         string url = $"{department}/ajax_course_select_choices/11/?study_type_id={studyTypeId}&study_program_name={programName}";
@@ -121,9 +123,18 @@ class VuApi : IVuApi
             List<string> courses = new List<string>();
             courseResponse.Courses.RemoveAt(0);
 
-            foreach (Object[] item in courseResponse.Courses)
+            foreach (object[]? item in courseResponse.Courses)
             {
-                courses.Add(item[1].ToString());
+                if (item == null)
+                {
+                    continue;
+                }
+
+                string? course = item[1]?.ToString();
+                if (!string.IsNullOrWhiteSpace(course))
+                {
+                    courses.Add(course);
+                }
             }
 
             return JsonSerializer.Serialize(courses);
@@ -148,7 +159,6 @@ class VuApi : IVuApi
         }, StaticDataLifetime);
     }
 
-    // TODO: parse `content` into Lecture records.
     public async Task<List<Lecture>> GetLectures(string department, string group)
     {
         // date: is a named argument, it's here just to fulfill a requirement (#4)
@@ -170,25 +180,18 @@ class VuApi : IVuApi
             foreach (Event item in events.EventsList)
             {
                 var document = await context.OpenAsync(req => req.Content(item.BigTitle));
-                try
-                {
-                    module = document.QuerySelector("a").TextContent;
-                    room = "";
 
-                    var roomsHtml = document.QuerySelector("a").GetAttribute("data-rooms");
+                module = document.QuerySelector("a")?.TextContent ?? item.BigTitle;
+                room = "";
 
-                    if (!string.IsNullOrWhiteSpace(roomsHtml))
-                    {
-                        var roomsDocument = await context.OpenAsync(req => req.Content(roomsHtml));
-                        // remove the "Patalpos:" label to keep only the room information
-                        roomsDocument.QuerySelector("strong").Remove();
-                        room = roomsDocument.Body.TextContent.Trim();
-                    }
-                }
-                catch (System.Exception)
+                var roomsHtml = document.QuerySelector("a")?.GetAttribute("data-rooms");
+
+                if (!string.IsNullOrWhiteSpace(roomsHtml))
                 {
-                    module = item.BigTitle;
-                    room = "";
+                    var roomsDocument = await context.OpenAsync(req => req.Content(roomsHtml));
+                    // remove the "Patalpos:" label to keep only the room information
+                    roomsDocument.QuerySelector("strong")?.Remove();
+                    room = roomsDocument.Body?.TextContent.Trim() ?? "";
                 }
 
                 TimeSlot slot = new(

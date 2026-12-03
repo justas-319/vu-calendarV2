@@ -21,11 +21,14 @@ app.MapGet("/api/departments", async (IVuApi vuApi) =>
 {
     List<Department> departments = await vuApi.GetDepartments();
 
-    return departments.Select(department => new
-    {
-        name = department.TitleLt,
-        abbreviation = department.AbbreviationLt.ToLower()
-    });
+    // filters out departments without any valid abbreviations
+    return departments
+        .Where(department => !string.IsNullOrWhiteSpace(department.AbbreviationLt))
+        .Select(department => new
+        {
+            name = department.TitleLt,
+            abbreviation = department.AbbreviationLt?.ToLower()
+        });
 });
 
 app.MapGet("/api/programs/{department}/{studyTypeId}", async (IVuApi vuApi, string department, int studyTypeId) =>
