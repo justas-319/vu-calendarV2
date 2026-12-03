@@ -21,11 +21,14 @@ app.MapGet("/api/departments", async (IVuApi vuApi) =>
 {
     List<Department> departments = await vuApi.GetDepartments();
 
-    return departments.Select(department => new
-    {
-        name = department.TitleLt,
-        abbreviation = department.AbbreviationLt.ToLower()
-    });
+    // filters out departments without any valid abbreviations
+    return departments
+        .Where(department => !string.IsNullOrWhiteSpace(department.AbbreviationLt))
+        .Select(department => new
+        {
+            name = department.TitleLt,
+            abbreviation = department.AbbreviationLt?.ToLower()
+        });
 });
 
 app.MapGet("/api/programs/{department}/{studyTypeId}", async (IVuApi vuApi, string department, int studyTypeId) =>
@@ -52,26 +55,16 @@ app.MapGet("/api/study-types/{department}", async (IVuApi vuApi, string departme
 
 app.MapGet("/api/timetable/{department}/{group}", async (IVuApi vuApi, string department, string group) =>
 {
-    Timetable timetable = new();
-    List<object> result = [];
+    List<Lecture> lectures = await vuApi.GetLectures(department, group);
 
-    foreach (Lecture lecture in await vuApi.GetLectures(department, group))
+    return lectures.Select(lecture => new
     {
-        bool clashes = timetable.HasClash(lecture);
-        timetable.Add(lecture);
-
-        result.Add(new
-        {
-            lecture.Module,
-            lecture.Room,
-            day = lecture.Slot.Day.ToString(),
-            start = lecture.Slot.Start.ToString("HH:mm"),
-            end = lecture.Slot.End.ToString("HH:mm"),
-            clashes
-        });
-    }
-
-    return result;
+        lecture.Module,
+        lecture.Room,
+        day = lecture.Slot.Day.ToString(),
+        start = lecture.Slot.Start.ToString("HH:mm"),
+        end = lecture.Slot.End.ToString("HH:mm")
+    });
 });
 
 // one entry per subject in a faculty's individual studies group
