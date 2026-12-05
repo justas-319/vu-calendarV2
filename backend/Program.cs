@@ -1,3 +1,6 @@
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+
 using Serilog;
 using Serilog.Sinks.Grafana.Loki;
 
@@ -29,7 +32,20 @@ builder.Services.AddHttpClient<IVuApi, VuApi>(client =>
     );
 });
 
+builder.Services.AddOpenTelemetry()
+    .WithMetrics(metrics =>
+    {
+        metrics.AddPrometheusExporter()
+            .AddAspNetCoreInstrumentation();
+
+        metrics.SetResourceBuilder(
+            ResourceBuilder.CreateDefault().AddService("vu-calendar")
+        );
+    });
+
 var app = builder.Build();
+
+app.MapPrometheusScrapingEndpoint();
 
 app.MapGet("/api/departments", async (IVuApi vuApi) =>
 {
