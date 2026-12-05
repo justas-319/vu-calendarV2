@@ -1,4 +1,18 @@
+using Serilog;
+using Serilog.Sinks.Grafana.Loki;
+
 var builder = WebApplication.CreateBuilder(args);
+
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .WriteTo.GrafanaLoki(
+        "http://localhost:3100",
+        labels: [new LokiLabel { Key = "app", Value = "vu-calendar" }]
+    )
+    .CreateLogger();
+
+builder.Logging.ClearProviders();
+builder.Host.UseSerilog();
 
 // one shared instance of each closed type, e.g. Cache<string, List<Lecture>>
 builder.Services.AddSingleton(typeof(Cache<,>));
