@@ -1,0 +1,112 @@
+apiVersion: 1
+groups:
+    - orgId: 1
+      name: Backend alerts
+      folder: VU Calendar v2
+      interval: 10s
+      rules:
+        - uid: dg6gcmazp46psa
+          title: server error detected
+          condition: C
+          data:
+            - refId: A
+              queryType: instant
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: cg6cdyktarksgd
+              model:
+                editorMode: code
+                expr: "sum(count_over_time(\r\n    {app=\"vu-calendar\"}\r\n    | json\r\n    | StatusCode=~\"5..\"\r\n    | __error__=\"\"\r\n    [1m]\r\n)) or vector(0)"
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                queryType: instant
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          annotations:
+            description: The backend returned at least one HTTP 5xx response during the last minute. Check the application logs for details.
+            summary: Backend HTTP server error detected
+          isPaused: false
+        - uid: ag6gdx63cqwowb
+          title: backend unavailable
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: ag6cewey2ocn4e
+              model:
+                datasource:
+                    type: prometheus
+                    uid: ag6cewey2ocn4e
+                editorMode: code
+                expr: up{job="vu-calendar"}
+                hide: false
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 1
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: Alerting
+          execErrState: Error
+          for: 30s
+          annotations:
+            description: Prometheus has been unable to retrieve metrics from the backend for at least 30 seconds. The backend may be offline or experiencing connectivity issues.
+            summary: VU Calendar backend is unavailable
+          isPaused: false
