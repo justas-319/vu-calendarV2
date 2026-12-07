@@ -11,4 +11,6 @@ interface IVuApi
     Task<string> GetGroups(string department, int studyTypeId, string programName, string course);
 
     Task<List<Lecture>> GetLectures(string department, string group, DateTime? week = null);
+
+    Task<List<Semester>> GetSemesters(string department);
 }

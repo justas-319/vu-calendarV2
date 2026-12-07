@@ -53,6 +53,11 @@ app.MapGet("/api/study-types/{department}", async (IVuApi vuApi, string departme
     return await vuApi.GetStudyTypes(department);
 });
 
+app.MapGet("/api/semesters/{department}", async (IVuApi vuApi, string department) =>
+{
+    return await vuApi.GetSemesters(department);
+});
+
 app.MapGet("/api/timetable/{department}/{group}", async (IVuApi vuApi, string department, string group, DateTime? week) =>
 {
     List<Lecture> lectures = await vuApi.GetLectures(department, group, week);

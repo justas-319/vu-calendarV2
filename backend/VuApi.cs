@@ -17,19 +17,23 @@ class VuApi : IVuApi
     private readonly Cache<string, List<StudyType>> _studyTypeCache;
     private readonly Cache<string, string> _textCache;
     private readonly Cache<string, List<Lecture>> _lectureCache;
+    private readonly Cache<string, List<Semester>> _semesterCache;
 
     public VuApi(
         HttpClient httpClient,
         Cache<string, List<Department>> departmentCache,
         Cache<string, List<StudyType>> studyTypeCache,
         Cache<string, string> textCache,
-        Cache<string, List<Lecture>> lectureCache)
+        Cache<string, List<Lecture>> lectureCache,
+        Cache<string, List<Semester>> semesterCache
+        )
     {
         _httpClient = httpClient;
         _departmentCache = departmentCache;
         _studyTypeCache = studyTypeCache;
         _textCache = textCache;
         _lectureCache = lectureCache;
+        _semesterCache = semesterCache;
     }
 
     private async Task<T> GetJson<T>(string url)
@@ -204,6 +208,50 @@ class VuApi : IVuApi
 
             return lectures;
         }, LectureLifetime);
+    }
+
+    public async Task<List<Semester>> GetSemesters(string department)
+    {
+        return await _semesterCache.GetOrAdd(department, async () =>
+        {
+            using var response = await _httpClient.GetAsync(department + "/");
+            response.EnsureSuccessStatusCode();
+
+            using Stream stream = await response.Content.ReadAsStreamAsync();
+
+            AngleSharp.IConfiguration config = AngleSharp.Configuration.Default;
+            AngleSharp.IBrowsingContext context = AngleSharp.BrowsingContext.New(config);
+            var document = await context.OpenAsync(req => req.Content(stream));
+
+            List<Semester> semesters = [];
+
+            // selects all forms used to switch semesters
+            var forms = document.QuerySelectorAll("form[action='/setsemester/']");
+
+            foreach (var form in forms)
+            {
+                var semesterInput = form.QuerySelector("input[name='semester']");
+                var semesterLink = form.QuerySelector("a");
+
+                string? value = semesterInput?.GetAttribute("value");
+                string name = semesterLink?.TextContent.Trim() ?? "";
+
+                if (string.IsNullOrWhiteSpace(value) || string.IsNullOrWhiteSpace(name))
+                {
+                    continue;
+                }
+
+                int id = int.Parse(value);
+
+                semesters.Add(new Semester
+                {
+                    Id = id,
+                    Name = name
+                });
+            }
+
+            return semesters;
+        }, StaticDataLifetime);
     }
 
     static DateTime StartOfWeek(DateTime date, DayOfWeek startOfWeek = DayOfWeek.Monday)
