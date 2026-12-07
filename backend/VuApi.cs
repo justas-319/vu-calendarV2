@@ -159,10 +159,9 @@ class VuApi : IVuApi
         }, StaticDataLifetime);
     }
 
-    public async Task<List<Lecture>> GetLectures(string department, string group)
+    public async Task<List<Lecture>> GetLectures(string department, string group, DateTime? week = null)
     {
-        // date: is a named argument, it's here just to fulfill a requirement (#4)
-        DateTime weekStart = StartOfWeek(date: DateTime.Today);
+        DateTime weekStart = StartOfWeek(week ?? DateTime.Today);
         DateTime weekEnd = weekStart.AddDays(7).AddTicks(-1);
 
         // the url contains the week, so a new week automatically becomes a new cache key

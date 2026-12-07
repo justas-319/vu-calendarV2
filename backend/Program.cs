@@ -53,9 +53,9 @@ app.MapGet("/api/study-types/{department}", async (IVuApi vuApi, string departme
     return await vuApi.GetStudyTypes(department);
 });
 
-app.MapGet("/api/timetable/{department}/{group}", async (IVuApi vuApi, string department, string group) =>
+app.MapGet("/api/timetable/{department}/{group}", async (IVuApi vuApi, string department, string group, DateTime? week) =>
 {
-    List<Lecture> lectures = await vuApi.GetLectures(department, group);
+    List<Lecture> lectures = await vuApi.GetLectures(department, group, week);
 
     return lectures.Select(lecture => new
     {
@@ -83,9 +83,9 @@ app.MapGet("/api/modules/{department}/{group}", async (IVuApi vuApi, string depa
 });
 
 // every lecture of one module (all its groups and subgroups for now)
-app.MapGet("/api/module-lectures/{department}/{group}/{moduleId}", async (IVuApi vuApi, string department, string group, string moduleId) =>
+app.MapGet("/api/module-lectures/{department}/{group}/{moduleId}", async (IVuApi vuApi, string department, string group, string moduleId, DateTime? week) =>
 {
-    List<Lecture> lectures = await vuApi.GetLectures(department, group);
+    List<Lecture> lectures = await vuApi.GetLectures(department, group, week);
 
     return lectures
         .Where(lecture => lecture.ModuleId == moduleId)
