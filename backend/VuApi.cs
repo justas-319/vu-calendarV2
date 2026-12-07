@@ -92,9 +92,9 @@ class VuApi : IVuApi
         }, StaticDataLifetime);
     }
 
-    public async Task<string> GetPrograms(string department, int studyTypeId)
+    public async Task<string> GetPrograms(string department, int studyTypeId, int academicYearId)
     {
-        string url = department + "/ajax_program_select_choices/11/?study_type_id=" + studyTypeId;
+        string url = $"{department}/ajax_program_select_choices/{academicYearId}/?study_type_id={studyTypeId}";
 
         return await _textCache.GetOrAdd(url, async () =>
         {
@@ -116,9 +116,9 @@ class VuApi : IVuApi
         }, StaticDataLifetime);
     }
 
-    public async Task<string> GetCourses(string department, int studyTypeId, string programName)
+    public async Task<string> GetCourses(string department, int studyTypeId, string programName, int academicYearId)
     {
-        string url = $"{department}/ajax_course_select_choices/11/?study_type_id={studyTypeId}&study_program_name={programName}";
+        string url = $"{department}/ajax_course_select_choices/{academicYearId}/?study_type_id={studyTypeId}&study_program_name={programName}";
 
         return await _textCache.GetOrAdd(url, async () =>
         {
@@ -145,9 +145,9 @@ class VuApi : IVuApi
         }, StaticDataLifetime);
     }
 
-    public async Task<string> GetGroups(string department, int studyTypeId, string programName, string course)
+    public async Task<string> GetGroups(string department, int studyTypeId, string programName, string course, int academicYearId)
     {
-        string url = $"{department}/ajax_filtered_groups/11/?study_type_id={studyTypeId}&study_program_name={programName}&course={course}&exams=False";
+        string url = $"{department}/ajax_filtered_groups/{academicYearId}/?study_type_id={studyTypeId}&study_program_name={programName}&course={course}&exams=False";
 
         return await _textCache.GetOrAdd(url, async () =>
         {
@@ -163,14 +163,13 @@ class VuApi : IVuApi
         }, StaticDataLifetime);
     }
 
-    public async Task<List<Lecture>> GetLectures(string department, string group, DateTime? week = null)
+    public async Task<List<Lecture>> GetLectures(string department, string group, int semesterId, DateTime? week = null)
     {
         DateTime weekStart = StartOfWeek(week ?? DateTime.Today);
         DateTime weekEnd = weekStart.AddDays(7).AddTicks(-1);
 
-        // the url contains the week, so a new week automatically becomes a new cache key
-        string url = $"{department}/ajax_fullcalendar_events/{group}/group/321/?start={weekStart.ToString("s")}&end={weekEnd.ToString("s")}";
-
+        // the url contains the semester and week, so each combination has its own cache key
+        string url = $"{department}/ajax_fullcalendar_events/{group}/group/{semesterId}/?start={weekStart.ToString("s")}&end={weekEnd.ToString("s")}";
         return await _lectureCache.GetOrAdd(url, async () =>
         {
             Events events = await GetJson<Events>(url);

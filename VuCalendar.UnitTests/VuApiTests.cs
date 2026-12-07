@@ -113,7 +113,7 @@ public class VuApiTests
         var vuApi = new VuApi(httpClient, new(), new(), new(), new(), new());
 
         // Act
-        var programs = await vuApi.GetPrograms(department, studyTypeId);
+        var programs = await vuApi.GetPrograms(department, studyTypeId, 11);
 
         // Assert
         // we deserialize it since GetPrograms() returns a JSON string
@@ -151,7 +151,7 @@ public class VuApiTests
         var vuApi = new VuApi(httpClient, new(), new(), new(), new(), new());
 
         // Act
-        var courses = await vuApi.GetCourses(department, studyTypeId, programName);
+        var courses = await vuApi.GetCourses(department, studyTypeId, programName, 11);
 
         // Assert
         var courseNames = JsonSerializer.Deserialize<List<string>>(courses);
@@ -199,7 +199,7 @@ public class VuApiTests
         var vuApi = new VuApi(httpClient, new(), new(), new(), new(), new());
 
         // Act
-        var groups = await vuApi.GetGroups(department, studyTypeId, programName, course);
+        var groups = await vuApi.GetGroups(department, studyTypeId, programName, course, 11);
 
         // Assert
         var returnedGroups = JsonSerializer.Deserialize<List<Dictionary<string, string>>>(groups);
@@ -255,7 +255,7 @@ public class VuApiTests
         var vuApi = new VuApi(httpClient, new(), new(), new(), new(), new());
 
         // Act
-        var lectures = await vuApi.GetLectures(department, group);
+        var lectures = await vuApi.GetLectures(department, group, 321);
 
         // Assert
         var lecture = Assert.Single(lectures);
@@ -294,7 +294,7 @@ public class VuApiTests
         var vuApi = new VuApi(httpClient, new(), new(), new(), new(), new());
 
         // Act
-        var lectures = await vuApi.GetLectures(department, group);
+        var lectures = await vuApi.GetLectures(department, group, 321);
 
         // Assert
         var lecture = Assert.Single(lectures);
@@ -329,7 +329,7 @@ public class VuApiTests
         var vuApi = new VuApi(httpClient, new(), new(), new(), new(), new());
 
         // Act
-        var lectures = await vuApi.GetLectures(department, group);
+        var lectures = await vuApi.GetLectures(department, group, 321);
 
         // Assert
         var lecture = Assert.Single(lectures);
