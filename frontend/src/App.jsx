@@ -41,7 +41,7 @@ function App() {
     alreadyAdded,
     addModule,
     removeModule,
-  } = useModuleSelector();
+  } = useModuleSelector(selectedWeek);
 
   function changeWeek(offset) {
     const date = new Date(selectedWeek);

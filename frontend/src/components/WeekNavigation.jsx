@@ -1,6 +1,6 @@
 function WeekNavigation({ selectedWeek, changeWeek }) {
   return (
-    <div className="d-flex justify-content-center align-items-center gap-3">
+    <div className="d-flex justify-content-center align-items-center gap-3 mb-2">
       <button
         type="button"
         className="btn btn-outline-secondary btn-sm"
