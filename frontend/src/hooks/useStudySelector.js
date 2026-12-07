@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-function useStudySelector() {
+function useStudySelector(selectedWeek) {
   // list of choices
   const [faculties, setFaculties] = useState([]);
   // user selected
@@ -186,8 +186,6 @@ function useStudySelector() {
   // fetches the timetable when the user selects a group
   useEffect(() => {
     async function getLectures() {
-      const courseNumber = selectedYear.id.split(" ")[0];
-
       // selectedGroup.id stores the url like /mif/groups/duomenu-mokslas-i-3k-1gr-2026/
       // this extracts "duomenu-mokslas-i-3k-1gr-2026"
       const groupIdentifier = selectedGroup.id
@@ -195,8 +193,10 @@ function useStudySelector() {
         .filter(Boolean)
         .at(-1);
 
+      const week = selectedWeek.toLocaleDateString("lt-LT");
+
       const response = await fetch(
-        `/api/timetable/${selectedFaculty.abbreviation}/${groupIdentifier}`,
+        `/api/timetable/${selectedFaculty.abbreviation}/${groupIdentifier}?week=${week}`,
       );
 
       const data = await response.json();
@@ -214,7 +214,13 @@ function useStudySelector() {
     } else {
       setLectures([]);
     }
-  }, [selectedFaculty, selectedCourse, selectedYear, selectedGroup]);
+  }, [
+    selectedFaculty,
+    selectedCourse,
+    selectedYear,
+    selectedGroup,
+    selectedWeek,
+  ]);
 
   // give App access to the states and setters
   return {

@@ -8,6 +8,8 @@ import useModuleSelector from "./hooks/useModuleSelector";
 import { useState } from "react";
 
 function App() {
+  const [selectedWeek, setSelectedWeek] = useState(new Date());
+
   const {
     faculties,
     selectedFaculty,
@@ -25,7 +27,7 @@ function App() {
     selectedGroup,
     changeGroup,
     lectures,
-  } = useStudySelector();
+  } = useStudySelector(selectedWeek);
 
   const {
     moduleFaculties,
@@ -40,8 +42,6 @@ function App() {
     addModule,
     removeModule,
   } = useModuleSelector();
-
-  const [selectedWeek, setSelectedWeek] = useState(new Date());
 
   function changeWeek(offset) {
     const date = new Date(selectedWeek);
