@@ -1,11 +1,23 @@
 function WeekNavigation({ selectedWeek, changeWeek }) {
   return (
-    <div>
-      <button onClick={() => changeWeek(-1)}>Previous</button>
+    <div className="d-flex justify-content-center align-items-center gap-3">
+      <button
+        type="button"
+        className="btn btn-outline-secondary btn-sm"
+        onClick={() => changeWeek(-1)}
+      >
+        Previous
+      </button>
 
       <span>{selectedWeek.toLocaleDateString("lt-LT")}</span>
 
-      <button onClick={() => changeWeek(1)}>Next</button>
+      <button
+        type="button"
+        className="btn btn-outline-secondary btn-sm"
+        onClick={() => changeWeek(1)}
+      >
+        Next
+      </button>
     </div>
   );
 }
