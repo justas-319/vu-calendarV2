@@ -85,6 +85,19 @@ function getHorizontalPosition(lecture, lectures) {
   };
 }
 
+function getWeekdayDate(selectedWeek, index) {
+  const date = new Date(selectedWeek);
+  const daysSinceMonday = (date.getDay() + 6) % 7;
+  const newDay = date.getDate() - daysSinceMonday + index;
+
+  date.setDate(newDay);
+
+  return date.toLocaleDateString("lt-LT", {
+    month: "2-digit",
+    day: "2-digit",
+  });
+}
+
 function Timetable({
   lectures,
   moduleLectures,
@@ -106,7 +119,8 @@ function Timetable({
         <div className="calendar-header">
           <div>Time</div>
 
-          {days.map((day) => {
+          {days.map((day, index) => {
+            const formattedDate = getWeekdayDate(selectedWeek, index);
             const overlappingModules = [];
 
             for (const moduleLecture of moduleLectures) {
@@ -121,11 +135,11 @@ function Timetable({
 
             const count = overlappingModules.length;
 
-            let label = day;
+            let label = `${formattedDate} ${day}`;
             let className = "";
 
             if (count > 0) {
-              label = `${day} \u00B7 ${count} overlaps`;
+              label = `${label} \u00B7 ${count} overlaps`;
               className =
                 "border border-danger bg-danger-subtle text-danger rounded px-2 py-1";
             }
