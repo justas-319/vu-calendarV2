@@ -225,6 +225,9 @@ class VuApi : IVuApi
 
             List<Semester> semesters = [];
 
+            const string url = "api/semester";
+            List<Semester> semesterDates = await GetJson<List<Semester>>(url);
+
             // selects all forms used to switch semesters
             var forms = document.QuerySelectorAll("form[action='/setsemester/']");
 
@@ -251,11 +254,20 @@ class VuApi : IVuApi
                 const int academicYearOffset = 2015;
                 int academicYearId = academicYear - academicYearOffset;
 
+                Semester? semesterDate = semesterDates.Find(semester => semester.Id == id);
+
+                if (semesterDate == null)
+                {
+                    continue;
+                }
+
                 semesters.Add(new Semester
                 {
                     Id = id,
                     Name = name,
-                    AcademicYearId = academicYearId
+                    AcademicYearId = academicYearId,
+                    Start = semesterDate.Start,
+                    End = semesterDate.End
                 });
             }
 
