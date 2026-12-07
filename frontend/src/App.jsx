@@ -5,6 +5,7 @@ import Listbox from "./components/Listbox";
 import Timetable from "./components/Timetable";
 import useStudySelector from "./hooks/useStudySelector";
 import useModuleSelector from "./hooks/useModuleSelector";
+import { useState } from "react";
 
 function App() {
   const {
@@ -39,6 +40,16 @@ function App() {
     addModule,
     removeModule,
   } = useModuleSelector();
+
+  const [selectedWeek, setSelectedWeek] = useState(new Date());
+
+  function changeWeek(offset) {
+    const date = new Date(selectedWeek);
+    const newDay = date.getDate() + offset * 7;
+
+    date.setDate(newDay);
+    setSelectedWeek(date);
+  }
 
   return (
     <div className="container-fluid p-3">
@@ -142,7 +153,12 @@ function App() {
 
         {/* right: timetable */}
         <div className="col-md-9">
-          <Timetable lectures={lectures} moduleLectures={moduleLectures} />
+          <Timetable
+            lectures={lectures}
+            moduleLectures={moduleLectures}
+            selectedWeek={selectedWeek}
+            changeWeek={changeWeek}
+          />
         </div>
       </div>
 

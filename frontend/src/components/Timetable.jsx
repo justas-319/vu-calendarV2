@@ -1,4 +1,6 @@
 import { useState } from "react";
+import WeekNavigation from "./WeekNavigation";
+
 const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
 // how many pixels each 30min interval is
@@ -83,12 +85,14 @@ function getHorizontalPosition(lecture, lectures) {
   };
 }
 
-function Timetable({ lectures, moduleLectures }) {
+function Timetable({ lectures, moduleLectures, selectedWeek, changeWeek }) {
   const [openDay, setOpenDay] = useState(null);
 
   return (
     <div className="card h-100">
       <div className="card-body">
+        <WeekNavigation selectedWeek={selectedWeek} changeWeek={changeWeek} />
+
         <div className="calendar-header">
           <div>Time</div>
 
