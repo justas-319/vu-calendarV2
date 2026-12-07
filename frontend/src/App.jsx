@@ -51,6 +51,10 @@ function App() {
     setSelectedWeek(date);
   }
 
+  function resetWeek() {
+    setSelectedWeek(new Date());
+  }
+
   return (
     <div className="container-fluid p-3">
       {/* 
@@ -158,6 +162,7 @@ function App() {
             moduleLectures={moduleLectures}
             selectedWeek={selectedWeek}
             changeWeek={changeWeek}
+            resetWeek={resetWeek}
           />
         </div>
       </div>

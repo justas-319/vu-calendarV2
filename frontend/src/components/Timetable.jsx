@@ -85,13 +85,23 @@ function getHorizontalPosition(lecture, lectures) {
   };
 }
 
-function Timetable({ lectures, moduleLectures, selectedWeek, changeWeek }) {
+function Timetable({
+  lectures,
+  moduleLectures,
+  selectedWeek,
+  changeWeek,
+  resetWeek,
+}) {
   const [openDay, setOpenDay] = useState(null);
 
   return (
     <div className="card h-100">
       <div className="card-body">
-        <WeekNavigation selectedWeek={selectedWeek} changeWeek={changeWeek} />
+        <WeekNavigation
+          selectedWeek={selectedWeek}
+          changeWeek={changeWeek}
+          resetWeek={resetWeek}
+        />
 
         <div className="calendar-header">
           <div>Time</div>

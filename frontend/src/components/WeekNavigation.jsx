@@ -1,4 +1,4 @@
-function WeekNavigation({ selectedWeek, changeWeek }) {
+function WeekNavigation({ selectedWeek, changeWeek, resetWeek }) {
   const weekStart = new Date(selectedWeek);
   const daysSinceMonday = (weekStart.getDay() + 6) % 7;
   const monday = weekStart.getDate() - daysSinceMonday;
@@ -12,6 +12,14 @@ function WeekNavigation({ selectedWeek, changeWeek }) {
 
   return (
     <div className="d-flex justify-content-center align-items-center gap-3 mb-2">
+      <button
+        type="button"
+        className="btn btn-outline-secondary btn-sm"
+        onClick={resetWeek}
+      >
+        Today
+      </button>
+
       <button
         type="button"
         className="btn btn-outline-secondary btn-sm"
