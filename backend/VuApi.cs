@@ -243,10 +243,19 @@ class VuApi : IVuApi
 
                 int id = int.Parse(value);
 
+                string[] semesterParts = name.Split('/');
+                int academicYear = int.Parse(semesterParts[0]);
+
+                // VU academic year IDs start at 1 for 2016/2017 and increase by 1 each academic year
+                // this assumes they keep doing it in the future, which they might change anytime
+                const int academicYearOffset = 2015;
+                int academicYearId = academicYear - academicYearOffset;
+
                 semesters.Add(new Semester
                 {
                     Id = id,
-                    Name = name
+                    Name = name,
+                    AcademicYearId = academicYearId
                 });
             }
 
