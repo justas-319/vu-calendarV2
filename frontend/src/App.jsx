@@ -5,6 +5,7 @@ import Listbox from "./components/Listbox";
 import Timetable from "./components/Timetable";
 import useStudySelector from "./hooks/useStudySelector";
 import useModuleSelector from "./hooks/useModuleSelector";
+import useSemesterSelector from "./hooks/useSemesterSelector";
 import { useState } from "react";
 
 function App() {
@@ -42,6 +43,12 @@ function App() {
     addModule,
     removeModule,
   } = useModuleSelector(selectedWeek);
+
+  // study faculty takes priority over module faculty
+  const semesterFaculty = selectedFaculty ?? selectedModuleFaculty;
+
+  const { semesters, selectedSemester, setSelectedSemester } =
+    useSemesterSelector(semesterFaculty);
 
   function changeWeek(offset) {
     const date = new Date(selectedWeek);
