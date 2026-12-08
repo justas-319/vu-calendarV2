@@ -170,6 +170,9 @@ function App() {
             selectedWeek={selectedWeek}
             changeWeek={changeWeek}
             resetWeek={resetWeek}
+            semesters={semesters}
+            selectedSemester={selectedSemester}
+            setSelectedSemester={setSelectedSemester}
           />
         </div>
       </div>

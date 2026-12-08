@@ -1,5 +1,6 @@
 import { useState } from "react";
 import WeekNavigation from "./WeekNavigation";
+import Listbox from "./Listbox";
 
 const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
@@ -104,17 +105,33 @@ function Timetable({
   selectedWeek,
   changeWeek,
   resetWeek,
+  semesters,
+  selectedSemester,
+  setSelectedSemester,
 }) {
   const [openDay, setOpenDay] = useState(null);
 
   return (
     <div className="card h-100">
       <div className="card-body">
-        <WeekNavigation
-          selectedWeek={selectedWeek}
-          changeWeek={changeWeek}
-          resetWeek={resetWeek}
-        />
+        <div className="row align-items-center mb-3">
+          <div className="col-lg-6 offset-lg-3">
+            <WeekNavigation
+              selectedWeek={selectedWeek}
+              changeWeek={changeWeek}
+              resetWeek={resetWeek}
+            />
+          </div>
+
+          <div className="col-lg-3">
+            <Listbox
+              placeholder="Semester"
+              items={semesters}
+              value={selectedSemester}
+              onChange={setSelectedSemester}
+            />
+          </div>
+        </div>
 
         <div className="calendar-header">
           <div>Time</div>
