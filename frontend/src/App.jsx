@@ -10,10 +10,11 @@ import { useState } from "react";
 
 function App() {
   const [selectedWeek, setSelectedWeek] = useState(new Date());
+  const [selectedFaculty, setSelectedFaculty] = useState(null);
+  const [selectedModuleFaculty, setSelectedModuleFaculty] = useState(null);
 
   const {
     faculties,
-    selectedFaculty,
     changeFaculty,
     studyTypes,
     selectedStudyType,
@@ -28,12 +29,10 @@ function App() {
     selectedGroup,
     changeGroup,
     lectures,
-  } = useStudySelector(selectedWeek);
+  } = useStudySelector(selectedWeek, selectedFaculty, setSelectedFaculty);
 
   const {
     moduleFaculties,
-    selectedModuleFaculty,
-    setSelectedModuleFaculty,
     modules,
     selectedModule,
     setSelectedModule,
@@ -42,7 +41,11 @@ function App() {
     alreadyAdded,
     addModule,
     removeModule,
-  } = useModuleSelector(selectedWeek);
+  } = useModuleSelector(
+    selectedWeek,
+    selectedModuleFaculty,
+    setSelectedModuleFaculty,
+  );
 
   // study faculty takes priority over module faculty
   const semesterFaculty = selectedFaculty ?? selectedModuleFaculty;

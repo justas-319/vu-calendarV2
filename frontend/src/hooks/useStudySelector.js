@@ -1,10 +1,7 @@
 import { useEffect, useState } from "react";
 
-function useStudySelector(selectedWeek) {
-  // list of choices
+function useStudySelector(selectedWeek, selectedFaculty, setSelectedFaculty) {
   const [faculties, setFaculties] = useState([]);
-  // user selected
-  const [selectedFaculty, setSelectedFaculty] = useState(null);
 
   const [studyTypes, setStudyTypes] = useState([]);
   const [selectedStudyType, setSelectedStudyType] = useState(null);

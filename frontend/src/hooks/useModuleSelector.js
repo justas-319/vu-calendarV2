@@ -28,9 +28,12 @@ async function getModuleLectures(department, moduleId, selectedWeek) {
   return await response.json();
 }
 
-function useModuleSelector(selectedWeek) {
+function useModuleSelector(
+  selectedWeek,
+  selectedModuleFaculty,
+  setSelectedModuleFaculty,
+) {
   const [moduleFaculties, setModuleFaculties] = useState([]);
-  const [selectedModuleFaculty, setSelectedModuleFaculty] = useState(null);
   const [modules, setModules] = useState([]);
   const [selectedModule, setSelectedModule] = useState(null);
   const [moduleLectures, setModuleLectures] = useState([]);
