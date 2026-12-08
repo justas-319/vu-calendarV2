@@ -107,7 +107,7 @@ function Timetable({
   resetWeek,
   semesters,
   selectedSemester,
-  setSelectedSemester,
+  changeSemester,
 }) {
   const [openDay, setOpenDay] = useState(null);
 
@@ -128,7 +128,7 @@ function Timetable({
               placeholder="Semester"
               items={semesters}
               value={selectedSemester}
-              onChange={setSelectedSemester}
+              onChange={changeSemester}
             />
           </div>
         </div>

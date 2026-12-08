@@ -65,6 +65,15 @@ function App() {
     setSelectedWeek(new Date());
   }
 
+  function changeSemester(semester) {
+    setSelectedSemester(semester);
+    changeStudyType(null);
+
+    if (semester !== null) {
+      setSelectedWeek(new Date(semester.start));
+    }
+  }
+
   return (
     <div className="container-fluid p-3">
       {/* 
@@ -175,7 +184,7 @@ function App() {
             resetWeek={resetWeek}
             semesters={semesters}
             selectedSemester={selectedSemester}
-            setSelectedSemester={setSelectedSemester}
+            changeSemester={changeSemester}
           />
         </div>
       </div>
