@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 
-function useStudySelector(selectedWeek, selectedFaculty, setSelectedFaculty) {
+function useStudySelector(
+  selectedWeek,
+  selectedFaculty,
+  setSelectedFaculty,
+  selectedSemester,
+) {
   const [faculties, setFaculties] = useState([]);
 
   const [studyTypes, setStudyTypes] = useState([]);
@@ -101,11 +106,11 @@ function useStudySelector(selectedWeek, selectedFaculty, setSelectedFaculty) {
     }
   }, [selectedFaculty]);
 
-  // fetches courses when the user selects a faculty
+  // fetches courses when the user selects a faculty, study type and semester
   useEffect(() => {
     async function getCourses() {
       const response = await fetch(
-        `/api/programs/${selectedFaculty.abbreviation}/${selectedStudyType.id}`,
+        `/api/programs/${selectedFaculty.abbreviation}/${selectedStudyType.id}?academicYearId=${selectedSemester.academicYearId}`,
       );
       const data = await response.json();
 
@@ -117,17 +122,20 @@ function useStudySelector(selectedWeek, selectedFaculty, setSelectedFaculty) {
       );
     }
 
-    // so it doesnt request for /api/programs/null
-    if (selectedFaculty !== null && selectedStudyType !== null) {
+    if (
+      selectedFaculty !== null &&
+      selectedStudyType !== null &&
+      selectedSemester !== null
+    ) {
       getCourses();
     }
-  }, [selectedFaculty, selectedStudyType]);
+  }, [selectedFaculty, selectedStudyType, selectedSemester]);
 
   // fetches years when the user selects a course
   useEffect(() => {
     async function getYears() {
       const response = await fetch(
-        `/api/courses/${selectedFaculty.abbreviation}/${selectedStudyType.id}/${selectedCourse.name}`,
+        `/api/courses/${selectedFaculty.abbreviation}/${selectedStudyType.id}/${selectedCourse.name}?academicYearId=${selectedSemester.academicYearId}`,
       );
       const data = await response.json();
 
@@ -143,11 +151,12 @@ function useStudySelector(selectedWeek, selectedFaculty, setSelectedFaculty) {
     if (
       selectedFaculty !== null &&
       selectedCourse !== null &&
-      selectedStudyType !== null
+      selectedStudyType !== null &&
+      selectedSemester !== null
     ) {
       getYears();
     }
-  }, [selectedFaculty, selectedCourse, selectedStudyType]);
+  }, [selectedFaculty, selectedCourse, selectedStudyType, selectedSemester]);
 
   // fetches groups when the user selects a year
   useEffect(() => {
@@ -156,7 +165,7 @@ function useStudySelector(selectedWeek, selectedFaculty, setSelectedFaculty) {
       const courseNumber = selectedYear.id.split(" ")[0];
 
       const response = await fetch(
-        `/api/groups/${selectedFaculty.abbreviation}/${selectedStudyType.id}/${selectedCourse.name}/${courseNumber}`,
+        `/api/groups/${selectedFaculty.abbreviation}/${selectedStudyType.id}/${selectedCourse.name}/${courseNumber}?academicYearId=${selectedSemester.academicYearId}`,
       );
 
       const data = await response.json();
@@ -174,11 +183,18 @@ function useStudySelector(selectedWeek, selectedFaculty, setSelectedFaculty) {
       selectedFaculty !== null &&
       selectedCourse !== null &&
       selectedYear !== null &&
-      selectedStudyType !== null
+      selectedStudyType !== null &&
+      selectedSemester !== null
     ) {
       getGroups();
     }
-  }, [selectedFaculty, selectedCourse, selectedYear, selectedStudyType]);
+  }, [
+    selectedFaculty,
+    selectedCourse,
+    selectedYear,
+    selectedStudyType,
+    selectedSemester,
+  ]);
 
   // fetches the timetable when the user selects a group
   useEffect(() => {
@@ -193,7 +209,7 @@ function useStudySelector(selectedWeek, selectedFaculty, setSelectedFaculty) {
       const week = selectedWeek.toLocaleDateString("lt-LT");
 
       const response = await fetch(
-        `/api/timetable/${selectedFaculty.abbreviation}/${groupIdentifier}?week=${week}`,
+        `/api/timetable/${selectedFaculty.abbreviation}/${groupIdentifier}?week=${week}&semesterId=${selectedSemester.id}`,
       );
 
       const data = await response.json();
@@ -205,7 +221,8 @@ function useStudySelector(selectedWeek, selectedFaculty, setSelectedFaculty) {
       selectedFaculty !== null &&
       selectedCourse !== null &&
       selectedYear !== null &&
-      selectedGroup !== null
+      selectedGroup !== null &&
+      selectedSemester !== null
     ) {
       getLectures();
     } else {
@@ -217,6 +234,7 @@ function useStudySelector(selectedWeek, selectedFaculty, setSelectedFaculty) {
     selectedYear,
     selectedGroup,
     selectedWeek,
+    selectedSemester,
   ]);
 
   // give App access to the states and setters

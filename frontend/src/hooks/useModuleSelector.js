@@ -17,12 +17,24 @@ const moduleGroups = {
   vm: "individualiosios-studijos-lietuviu-kalba-2026",
 };
 
-async function getModuleLectures(department, moduleId, selectedWeek) {
+async function findModuleSemester(department, semesterName) {
+  const response = await fetch(`/api/semesters/${department}`);
+  const semesters = await response.json();
+
+  return semesters.find((semester) => semester.name === semesterName) ?? null;
+}
+
+async function getModuleLectures(
+  department,
+  moduleId,
+  selectedWeek,
+  semesterId,
+) {
   const week = selectedWeek.toLocaleDateString("lt-LT");
   const group = moduleGroups[department];
 
   const response = await fetch(
-    `/api/module-lectures/${department}/${group}/${moduleId}?week=${week}`,
+    `/api/module-lectures/${department}/${group}/${moduleId}?week=${week}&semesterId=${semesterId}`,
   );
 
   return await response.json();
@@ -32,11 +44,13 @@ function useModuleSelector(
   selectedWeek,
   selectedModuleFaculty,
   setSelectedModuleFaculty,
+  selectedSemester,
 ) {
   const [moduleFaculties, setModuleFaculties] = useState([]);
   const [modules, setModules] = useState([]);
   const [selectedModule, setSelectedModule] = useState(null);
   const [moduleLectures, setModuleLectures] = useState([]);
+  const [moduleSemester, setModuleSemester] = useState(null);
 
   // array of modules the user has added
   const [selectedModulesArray, setSelectedModulesArray] = useState([]);
@@ -67,12 +81,30 @@ function useModuleSelector(
     getModuleFaculties();
   }, []);
 
-  // fetch the modules when the user selects a faculty
+  // finds the same semester for the module faculty
+  useEffect(() => {
+    async function getModuleSemester() {
+      const semester = await findModuleSemester(
+        selectedModuleFaculty.abbreviation,
+        selectedSemester.name,
+      );
+
+      setModuleSemester(semester);
+    }
+
+    setModuleSemester(null);
+
+    if (selectedModuleFaculty !== null && selectedSemester !== null) {
+      getModuleSemester();
+    }
+  }, [selectedModuleFaculty, selectedSemester]);
+
+  // fetches modules for the selected faculty and semester
   useEffect(() => {
     async function getModules() {
       const department = selectedModuleFaculty.abbreviation;
       const response = await fetch(
-        `/api/modules/${department}/${moduleGroups[department]}`,
+        `/api/modules/${department}/${moduleGroups[department]}?semesterId=${moduleSemester.id}&week=${selectedWeek.toLocaleDateString("lt-LT")}`,
       );
       setModules(await response.json());
     }
@@ -82,13 +114,14 @@ function useModuleSelector(
 
     if (
       selectedModuleFaculty !== null &&
+      moduleSemester !== null &&
       moduleGroups[selectedModuleFaculty.abbreviation]
     ) {
       getModules();
     }
-  }, [selectedModuleFaculty]);
+  }, [selectedModuleFaculty, moduleSemester, selectedWeek]);
 
-  // fetches lectures for all added modules when the selected week or modules change
+  // fetches lectures for all added modules
   useEffect(() => {
     async function fetchLectures() {
       let allLectures = [];
@@ -97,10 +130,20 @@ function useModuleSelector(
         const department = module.department;
         const moduleId = module.id;
 
+        const semester = await findModuleSemester(
+          department,
+          selectedSemester.name,
+        );
+
+        if (semester === null) {
+          continue;
+        }
+
         const lectures = await getModuleLectures(
           department,
           moduleId,
           selectedWeek,
+          semester.id,
         );
 
         allLectures = allLectures.concat(lectures);
@@ -109,8 +152,12 @@ function useModuleSelector(
       setModuleLectures(allLectures);
     }
 
-    fetchLectures();
-  }, [selectedModulesArray, selectedWeek]);
+    if (selectedSemester !== null) {
+      fetchLectures();
+    } else {
+      setModuleLectures([]);
+    }
+  }, [selectedModulesArray, selectedWeek, selectedSemester]);
 
   function addModule() {
     if (!selectedModule || !selectedModuleFaculty || alreadyAdded) {

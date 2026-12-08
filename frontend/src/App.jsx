@@ -13,6 +13,12 @@ function App() {
   const [selectedFaculty, setSelectedFaculty] = useState(null);
   const [selectedModuleFaculty, setSelectedModuleFaculty] = useState(null);
 
+  // study faculty takes priority over module faculty
+  const semesterFaculty = selectedFaculty ?? selectedModuleFaculty;
+
+  const { semesters, selectedSemester, setSelectedSemester } =
+    useSemesterSelector(semesterFaculty);
+
   const {
     faculties,
     changeFaculty,
@@ -29,7 +35,12 @@ function App() {
     selectedGroup,
     changeGroup,
     lectures,
-  } = useStudySelector(selectedWeek, selectedFaculty, setSelectedFaculty);
+  } = useStudySelector(
+    selectedWeek,
+    selectedFaculty,
+    setSelectedFaculty,
+    selectedSemester,
+  );
 
   const {
     moduleFaculties,
@@ -45,13 +56,8 @@ function App() {
     selectedWeek,
     selectedModuleFaculty,
     setSelectedModuleFaculty,
+    selectedSemester,
   );
-
-  // study faculty takes priority over module faculty
-  const semesterFaculty = selectedFaculty ?? selectedModuleFaculty;
-
-  const { semesters, selectedSemester, setSelectedSemester } =
-    useSemesterSelector(semesterFaculty);
 
   function changeWeek(offset) {
     const date = new Date(selectedWeek);
@@ -67,7 +73,6 @@ function App() {
 
   function changeSemester(semester) {
     setSelectedSemester(semester);
-    changeStudyType(null);
 
     if (semester !== null) {
       setSelectedWeek(new Date(semester.start));
