@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: VU Calendar
+    orgId: 1
+    folder: VU Calendar v2
+    type: file
+    updateIntervalSeconds: 30
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards
