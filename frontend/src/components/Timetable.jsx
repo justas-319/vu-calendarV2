@@ -1,4 +1,7 @@
 import { useState } from "react";
+import WeekNavigation from "./WeekNavigation";
+import Listbox from "./Listbox";
+
 const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
 // how many pixels each 30min interval is
@@ -83,16 +86,58 @@ function getHorizontalPosition(lecture, lectures) {
   };
 }
 
-function Timetable({ lectures, moduleLectures }) {
+function getWeekdayDate(selectedWeek, index) {
+  const date = new Date(selectedWeek);
+  const daysSinceMonday = (date.getDay() + 6) % 7;
+  const newDay = date.getDate() - daysSinceMonday + index;
+
+  date.setDate(newDay);
+
+  return date.toLocaleDateString("lt-LT", {
+    month: "2-digit",
+    day: "2-digit",
+  });
+}
+
+function Timetable({
+  lectures,
+  moduleLectures,
+  selectedWeek,
+  changeWeek,
+  resetWeek,
+  semesters,
+  selectedSemester,
+  changeSemester,
+}) {
   const [openDay, setOpenDay] = useState(null);
 
   return (
     <div className="card h-100">
       <div className="card-body">
+        <div className="row align-items-center mb-3">
+          <div className="col-lg-6 offset-lg-3">
+            <WeekNavigation
+              selectedWeek={selectedWeek}
+              changeWeek={changeWeek}
+              resetWeek={resetWeek}
+            />
+          </div>
+
+          <div className="col-lg-3">
+            <Listbox
+              placeholder="Semester"
+              items={semesters}
+              value={selectedSemester}
+              onChange={changeSemester}
+            />
+          </div>
+        </div>
+
         <div className="calendar-header">
           <div>Time</div>
 
-          {days.map((day) => {
+          {days.map((day, index) => {
+            const formattedDate = getWeekdayDate(selectedWeek, index);
             const overlappingModules = [];
 
             for (const moduleLecture of moduleLectures) {
@@ -107,11 +152,11 @@ function Timetable({ lectures, moduleLectures }) {
 
             const count = overlappingModules.length;
 
-            let label = day;
+            let label = `${formattedDate} ${day}`;
             let className = "";
 
             if (count > 0) {
-              label = `${day} \u00B7 ${count} overlaps`;
+              label = `${label} \u00B7 ${count} overlaps`;
               className =
                 "border border-danger bg-danger-subtle text-danger rounded px-2 py-1";
             }

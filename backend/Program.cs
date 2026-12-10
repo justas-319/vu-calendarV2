@@ -61,21 +61,21 @@ app.MapGet("/api/departments", async (IVuApi vuApi) =>
         });
 });
 
-app.MapGet("/api/programs/{department}/{studyTypeId}", async (IVuApi vuApi, string department, int studyTypeId) =>
+app.MapGet("/api/programs/{department}/{studyTypeId}", async (IVuApi vuApi, string department, int studyTypeId, int academicYearId) =>
 {
-    return await vuApi.GetPrograms(department, studyTypeId);
+    return await vuApi.GetPrograms(department, studyTypeId, academicYearId);
 });
 
 // program name is expected to use + instead of space
-app.MapGet("/api/courses/{department}/{studyTypeId}/{programName}", async (IVuApi vuApi, string department, int studyTypeId, string programName) =>
+app.MapGet("/api/courses/{department}/{studyTypeId}/{programName}", async (IVuApi vuApi, string department, int studyTypeId, string programName, int academicYearId) =>
 {
-    return await vuApi.GetCourses(department, studyTypeId, programName);
+    return await vuApi.GetCourses(department, studyTypeId, programName, academicYearId);
 });
 
 // course is just a number
-app.MapGet("/api/groups/{department}/{studyTypeId}/{programName}/{course}", async (IVuApi vuApi, string department, int studyTypeId, string programName, string course) =>
+app.MapGet("/api/groups/{department}/{studyTypeId}/{programName}/{course}", async (IVuApi vuApi, string department, int studyTypeId, string programName, string course, int academicYearId) =>
 {
-    return await vuApi.GetGroups(department, studyTypeId, programName, course);
+    return await vuApi.GetGroups(department, studyTypeId, programName, course, academicYearId);
 });
 
 app.MapGet("/api/study-types/{department}", async (IVuApi vuApi, string department) =>
@@ -83,9 +83,14 @@ app.MapGet("/api/study-types/{department}", async (IVuApi vuApi, string departme
     return await vuApi.GetStudyTypes(department);
 });
 
-app.MapGet("/api/timetable/{department}/{group}", async (IVuApi vuApi, string department, string group) =>
+app.MapGet("/api/semesters/{department}", async (IVuApi vuApi, string department) =>
 {
-    List<Lecture> lectures = await vuApi.GetLectures(department, group);
+    return await vuApi.GetSemesters(department);
+});
+
+app.MapGet("/api/timetable/{department}/{group}", async (IVuApi vuApi, string department, string group, int semesterId, DateTime? week) =>
+{
+    List<Lecture> lectures = await vuApi.GetLectures(department, group, semesterId, week);
 
     return lectures.Select(lecture => new
     {
@@ -98,9 +103,9 @@ app.MapGet("/api/timetable/{department}/{group}", async (IVuApi vuApi, string de
 });
 
 // one entry per subject in a faculty's individual studies group
-app.MapGet("/api/modules/{department}/{group}", async (IVuApi vuApi, string department, string group) =>
+app.MapGet("/api/modules/{department}/{group}", async (IVuApi vuApi, string department, string group, int semesterId, DateTime? week) =>
 {
-    List<Lecture> lectures = await vuApi.GetLectures(department, group);
+    List<Lecture> lectures = await vuApi.GetLectures(department, group, semesterId, week);
 
     return lectures
         .GroupBy(lecture => lecture.ModuleId)
@@ -113,9 +118,9 @@ app.MapGet("/api/modules/{department}/{group}", async (IVuApi vuApi, string depa
 });
 
 // every lecture of one module (all its groups and subgroups for now)
-app.MapGet("/api/module-lectures/{department}/{group}/{moduleId}", async (IVuApi vuApi, string department, string group, string moduleId) =>
+app.MapGet("/api/module-lectures/{department}/{group}/{moduleId}", async (IVuApi vuApi, string department, string group, string moduleId, int semesterId, DateTime? week) =>
 {
-    List<Lecture> lectures = await vuApi.GetLectures(department, group);
+    List<Lecture> lectures = await vuApi.GetLectures(department, group, semesterId, week);
 
     return lectures
         .Where(lecture => lecture.ModuleId == moduleId)

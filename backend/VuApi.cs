@@ -17,19 +17,23 @@ class VuApi : IVuApi
     private readonly Cache<string, List<StudyType>> _studyTypeCache;
     private readonly Cache<string, string> _textCache;
     private readonly Cache<string, List<Lecture>> _lectureCache;
+    private readonly Cache<string, List<Semester>> _semesterCache;
 
     public VuApi(
         HttpClient httpClient,
         Cache<string, List<Department>> departmentCache,
         Cache<string, List<StudyType>> studyTypeCache,
         Cache<string, string> textCache,
-        Cache<string, List<Lecture>> lectureCache)
+        Cache<string, List<Lecture>> lectureCache,
+        Cache<string, List<Semester>> semesterCache
+        )
     {
         _httpClient = httpClient;
         _departmentCache = departmentCache;
         _studyTypeCache = studyTypeCache;
         _textCache = textCache;
         _lectureCache = lectureCache;
+        _semesterCache = semesterCache;
     }
 
     private async Task<T> GetJson<T>(string url)
@@ -88,9 +92,9 @@ class VuApi : IVuApi
         }, StaticDataLifetime);
     }
 
-    public async Task<string> GetPrograms(string department, int studyTypeId)
+    public async Task<string> GetPrograms(string department, int studyTypeId, int academicYearId)
     {
-        string url = department + "/ajax_program_select_choices/11/?study_type_id=" + studyTypeId;
+        string url = $"{department}/ajax_program_select_choices/{academicYearId}/?study_type_id={studyTypeId}";
 
         return await _textCache.GetOrAdd(url, async () =>
         {
@@ -112,9 +116,9 @@ class VuApi : IVuApi
         }, StaticDataLifetime);
     }
 
-    public async Task<string> GetCourses(string department, int studyTypeId, string programName)
+    public async Task<string> GetCourses(string department, int studyTypeId, string programName, int academicYearId)
     {
-        string url = $"{department}/ajax_course_select_choices/11/?study_type_id={studyTypeId}&study_program_name={programName}";
+        string url = $"{department}/ajax_course_select_choices/{academicYearId}/?study_type_id={studyTypeId}&study_program_name={programName}";
 
         return await _textCache.GetOrAdd(url, async () =>
         {
@@ -141,9 +145,9 @@ class VuApi : IVuApi
         }, StaticDataLifetime);
     }
 
-    public async Task<string> GetGroups(string department, int studyTypeId, string programName, string course)
+    public async Task<string> GetGroups(string department, int studyTypeId, string programName, string course, int academicYearId)
     {
-        string url = $"{department}/ajax_filtered_groups/11/?study_type_id={studyTypeId}&study_program_name={programName}&course={course}&exams=False";
+        string url = $"{department}/ajax_filtered_groups/{academicYearId}/?study_type_id={studyTypeId}&study_program_name={programName}&course={course}&exams=False";
 
         return await _textCache.GetOrAdd(url, async () =>
         {
@@ -159,15 +163,13 @@ class VuApi : IVuApi
         }, StaticDataLifetime);
     }
 
-    public async Task<List<Lecture>> GetLectures(string department, string group)
+    public async Task<List<Lecture>> GetLectures(string department, string group, int semesterId, DateTime? week = null)
     {
-        // date: is a named argument, it's here just to fulfill a requirement (#4)
-        DateTime weekStart = StartOfWeek(date: DateTime.Today);
+        DateTime weekStart = StartOfWeek(week ?? DateTime.Today);
         DateTime weekEnd = weekStart.AddDays(7).AddTicks(-1);
 
-        // the url contains the week, so a new week automatically becomes a new cache key
-        string url = $"{department}/ajax_fullcalendar_events/{group}/group/321/?start={weekStart.ToString("s")}&end={weekEnd.ToString("s")}";
-
+        // the url contains the semester and week, so each combination has its own cache key
+        string url = $"{department}/ajax_fullcalendar_events/{group}/group/{semesterId}/?start={weekStart.ToString("s")}&end={weekEnd.ToString("s")}";
         return await _lectureCache.GetOrAdd(url, async () =>
         {
             Events events = await GetJson<Events>(url);
@@ -205,6 +207,71 @@ class VuApi : IVuApi
 
             return lectures;
         }, LectureLifetime);
+    }
+
+    public async Task<List<Semester>> GetSemesters(string department)
+    {
+        return await _semesterCache.GetOrAdd(department, async () =>
+        {
+            using var response = await _httpClient.GetAsync(department + "/");
+            response.EnsureSuccessStatusCode();
+
+            using Stream stream = await response.Content.ReadAsStreamAsync();
+
+            AngleSharp.IConfiguration config = AngleSharp.Configuration.Default;
+            AngleSharp.IBrowsingContext context = AngleSharp.BrowsingContext.New(config);
+            var document = await context.OpenAsync(req => req.Content(stream));
+
+            List<Semester> semesters = [];
+
+            const string url = "api/semester";
+            List<Semester> semesterDates = await GetJson<List<Semester>>(url);
+
+            // selects all forms used to switch semesters
+            var forms = document.QuerySelectorAll("form[action='/setsemester/']");
+
+            foreach (var form in forms)
+            {
+                var semesterInput = form.QuerySelector("input[name='semester']");
+                var semesterLink = form.QuerySelector("a");
+
+                string? value = semesterInput?.GetAttribute("value");
+                string name = semesterLink?.TextContent.Trim() ?? "";
+
+                if (string.IsNullOrWhiteSpace(value) || string.IsNullOrWhiteSpace(name))
+                {
+                    continue;
+                }
+
+                int id = int.Parse(value);
+
+                string[] semesterParts = name.Split('/');
+                int academicYear = int.Parse(semesterParts[0]);
+
+                // VU academic year IDs start at 1 for 2016/2017 and increase by 1 each academic year
+                // this assumes they keep doing it in the future, which they might change anytime
+                const int academicYearOffset = 2015;
+                int academicYearId = academicYear - academicYearOffset;
+
+                Semester? semesterDate = semesterDates.Find(semester => semester.Id == id);
+
+                if (semesterDate == null)
+                {
+                    continue;
+                }
+
+                semesters.Add(new Semester
+                {
+                    Id = id,
+                    Name = name,
+                    AcademicYearId = academicYearId,
+                    Start = semesterDate.Start,
+                    End = semesterDate.End
+                });
+            }
+
+            return semesters;
+        }, StaticDataLifetime);
     }
 
     static DateTime StartOfWeek(DateTime date, DayOfWeek startOfWeek = DayOfWeek.Monday)
