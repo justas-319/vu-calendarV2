@@ -17,11 +17,40 @@ const moduleGroups = {
   vm: "individualiosios-studijos-lietuviu-kalba-2026",
 };
 
-function useModuleSelector() {
+async function findModuleSemester(department, semesterName) {
+  const response = await fetch(`/api/semesters/${department}`);
+  const semesters = await response.json();
+
+  return semesters.find((semester) => semester.name === semesterName) ?? null;
+}
+
+async function getModuleLectures(
+  department,
+  moduleId,
+  selectedWeek,
+  semesterId,
+) {
+  const week = selectedWeek.toLocaleDateString("lt-LT");
+  const group = moduleGroups[department];
+
+  const response = await fetch(
+    `/api/module-lectures/${department}/${group}/${moduleId}?week=${week}&semesterId=${semesterId}`,
+  );
+
+  return await response.json();
+}
+
+function useModuleSelector(
+  selectedWeek,
+  selectedModuleFaculty,
+  setSelectedModuleFaculty,
+  selectedSemester,
+) {
   const [moduleFaculties, setModuleFaculties] = useState([]);
-  const [selectedModuleFaculty, setSelectedModuleFaculty] = useState(null);
   const [modules, setModules] = useState([]);
   const [selectedModule, setSelectedModule] = useState(null);
+  const [moduleLectures, setModuleLectures] = useState([]);
+  const [moduleSemester, setModuleSemester] = useState(null);
 
   // array of modules the user has added
   const [selectedModulesArray, setSelectedModulesArray] = useState([]);
@@ -52,12 +81,30 @@ function useModuleSelector() {
     getModuleFaculties();
   }, []);
 
-  // fetch the modules when the user selects a faculty
+  // finds the same semester for the module faculty
+  useEffect(() => {
+    async function getModuleSemester() {
+      const semester = await findModuleSemester(
+        selectedModuleFaculty.abbreviation,
+        selectedSemester.name,
+      );
+
+      setModuleSemester(semester);
+    }
+
+    setModuleSemester(null);
+
+    if (selectedModuleFaculty !== null && selectedSemester !== null) {
+      getModuleSemester();
+    }
+  }, [selectedModuleFaculty, selectedSemester]);
+
+  // fetches modules for the selected faculty and semester
   useEffect(() => {
     async function getModules() {
       const department = selectedModuleFaculty.abbreviation;
       const response = await fetch(
-        `/api/modules/${department}/${moduleGroups[department]}`,
+        `/api/modules/${department}/${moduleGroups[department]}?semesterId=${moduleSemester.id}&week=${selectedWeek.toLocaleDateString("lt-LT")}`,
       );
       setModules(await response.json());
     }
@@ -67,22 +114,57 @@ function useModuleSelector() {
 
     if (
       selectedModuleFaculty !== null &&
+      moduleSemester !== null &&
       moduleGroups[selectedModuleFaculty.abbreviation]
     ) {
       getModules();
     }
-  }, [selectedModuleFaculty]);
+  }, [selectedModuleFaculty, moduleSemester, selectedWeek]);
 
-  async function addModule() {
+  // fetches lectures for all added modules
+  useEffect(() => {
+    async function fetchLectures() {
+      let allLectures = [];
+
+      for (const module of selectedModulesArray) {
+        const department = module.department;
+        const moduleId = module.id;
+
+        const semester = await findModuleSemester(
+          department,
+          selectedSemester.name,
+        );
+
+        if (semester === null) {
+          continue;
+        }
+
+        const lectures = await getModuleLectures(
+          department,
+          moduleId,
+          selectedWeek,
+          semester.id,
+        );
+
+        allLectures = allLectures.concat(lectures);
+      }
+
+      setModuleLectures(allLectures);
+    }
+
+    if (selectedSemester !== null) {
+      fetchLectures();
+    } else {
+      setModuleLectures([]);
+    }
+  }, [selectedModulesArray, selectedWeek, selectedSemester]);
+
+  function addModule() {
     if (!selectedModule || !selectedModuleFaculty || alreadyAdded) {
       return;
     }
 
     const department = selectedModuleFaculty.abbreviation;
-    const response = await fetch(
-      `/api/module-lectures/${department}/${moduleGroups[department]}/${selectedModule.id}`,
-    );
-    const lectures = await response.json();
 
     setSelectedModulesArray((currentArray) => {
       // checks department as well since a different faculty may have the same id
@@ -98,7 +180,6 @@ function useModuleSelector() {
       return currentArray.concat({
         ...selectedModule,
         department,
-        lectures,
       });
     });
   }
@@ -108,11 +189,6 @@ function useModuleSelector() {
       return currentArray.filter((module, index) => index != indexToRemove);
     });
   }
-
-  // lectures of all added modules
-  const moduleLectures = selectedModulesArray.flatMap(
-    (module) => module.lectures,
-  );
 
   return {
     moduleFaculties,

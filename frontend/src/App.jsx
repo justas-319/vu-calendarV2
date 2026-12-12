@@ -5,11 +5,22 @@ import Listbox from "./components/Listbox";
 import Timetable from "./components/Timetable";
 import useStudySelector from "./hooks/useStudySelector";
 import useModuleSelector from "./hooks/useModuleSelector";
+import useSemesterSelector from "./hooks/useSemesterSelector";
+import { useState } from "react";
 
 function App() {
+  const [selectedWeek, setSelectedWeek] = useState(new Date());
+  const [selectedFaculty, setSelectedFaculty] = useState(null);
+  const [selectedModuleFaculty, setSelectedModuleFaculty] = useState(null);
+
+  // study faculty takes priority over module faculty
+  const semesterFaculty = selectedFaculty ?? selectedModuleFaculty;
+
+  const { semesters, selectedSemester, setSelectedSemester } =
+    useSemesterSelector(semesterFaculty);
+
   const {
     faculties,
-    selectedFaculty,
     changeFaculty,
     studyTypes,
     selectedStudyType,
@@ -24,12 +35,15 @@ function App() {
     selectedGroup,
     changeGroup,
     lectures,
-  } = useStudySelector();
+  } = useStudySelector(
+    selectedWeek,
+    selectedFaculty,
+    setSelectedFaculty,
+    selectedSemester,
+  );
 
   const {
     moduleFaculties,
-    selectedModuleFaculty,
-    setSelectedModuleFaculty,
     modules,
     selectedModule,
     setSelectedModule,
@@ -38,7 +52,32 @@ function App() {
     alreadyAdded,
     addModule,
     removeModule,
-  } = useModuleSelector();
+  } = useModuleSelector(
+    selectedWeek,
+    selectedModuleFaculty,
+    setSelectedModuleFaculty,
+    selectedSemester,
+  );
+
+  function changeWeek(offset) {
+    const date = new Date(selectedWeek);
+    const newDay = date.getDate() + offset * 7;
+
+    date.setDate(newDay);
+    setSelectedWeek(date);
+  }
+
+  function resetWeek() {
+    setSelectedWeek(new Date());
+  }
+
+  function changeSemester(semester) {
+    setSelectedSemester(semester);
+
+    if (semester !== null) {
+      setSelectedWeek(new Date(semester.start));
+    }
+  }
 
   return (
     <div className="container-fluid p-3">
@@ -142,7 +181,16 @@ function App() {
 
         {/* right: timetable */}
         <div className="col-md-9">
-          <Timetable lectures={lectures} moduleLectures={moduleLectures} />
+          <Timetable
+            lectures={lectures}
+            moduleLectures={moduleLectures}
+            selectedWeek={selectedWeek}
+            changeWeek={changeWeek}
+            resetWeek={resetWeek}
+            semesters={semesters}
+            selectedSemester={selectedSemester}
+            changeSemester={changeSemester}
+          />
         </div>
       </div>
 
