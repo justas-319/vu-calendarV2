@@ -94,7 +94,7 @@ class VuApi : IVuApi
 
     public async Task<string> GetPrograms(string department, int studyTypeId, int academicYearId)
     {
-        string url = $"{department}/ajax_program_select_choices/{academicYearId}/?study_type_id={studyTypeId}";
+        string url = $"{department}/ajax_program_select_choices/{academicYearId}/?{GetStudyTypeParameter(department)}={studyTypeId}";
 
         return await _textCache.GetOrAdd(url, async () =>
         {
@@ -118,7 +118,7 @@ class VuApi : IVuApi
 
     public async Task<string> GetCourses(string department, int studyTypeId, string programName, int academicYearId)
     {
-        string url = $"{department}/ajax_course_select_choices/{academicYearId}/?study_type_id={studyTypeId}&study_program_name={programName}";
+        string url = $"{department}/ajax_course_select_choices/{academicYearId}/?{GetStudyTypeParameter(department)}={studyTypeId}&study_program_name={programName}";
 
         return await _textCache.GetOrAdd(url, async () =>
         {
@@ -147,7 +147,7 @@ class VuApi : IVuApi
 
     public async Task<string> GetGroups(string department, int studyTypeId, string programName, string course, int academicYearId)
     {
-        string url = $"{department}/ajax_filtered_groups/{academicYearId}/?study_type_id={studyTypeId}&study_program_name={programName}&course={course}&exams=False";
+        string url = $"{department}/ajax_filtered_groups/{academicYearId}/?{GetStudyTypeParameter(department)}={studyTypeId}&study_program_name={programName}&course={course}&exams=False";
 
         return await _textCache.GetOrAdd(url, async () =>
         {
@@ -272,6 +272,11 @@ class VuApi : IVuApi
 
             return semesters;
         }, StaticDataLifetime);
+    }
+
+    private static string GetStudyTypeParameter(string department)
+    {
+        return department == "evaf" ? "group_order_id" : "study_type_id";
     }
 
     static DateTime StartOfWeek(DateTime date, DayOfWeek startOfWeek = DayOfWeek.Monday)
