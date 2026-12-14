@@ -68,17 +68,58 @@ function timeToRow(time) {
   return slotsPassed;
 }
 
-function getHorizontalPosition(lecture, lectures) {
-  // currently it only finds lectures that overlap with the exact same time and day
-  const matching = lectures.filter(
-    (other) =>
-      other.day === lecture.day &&
-      other.start === lecture.start &&
-      other.end === lecture.end,
-  );
+function getOverlapGroup(lecture, lectures) {
+  const dayLectures = lectures.filter((other) => other.day === lecture.day);
 
-  const width = 100 / matching.length;
-  const column = matching.indexOf(lecture);
+  dayLectures.sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+
+  let group = [];
+
+  for (const current of dayLectures) {
+    const hasOverlap = group.some((other) => overlaps(current, other));
+
+    if (!hasOverlap) {
+      if (group.includes(lecture)) {
+        return group;
+      }
+
+      group = [];
+    }
+
+    group.push(current);
+  }
+
+  return group;
+}
+
+function getHorizontalPosition(lecture, lectures) {
+  const group = getOverlapGroup(lecture, lectures);
+  const columns = [];
+
+  for (const current of group) {
+    let availableColumn = null;
+
+    // find a column where the lecture fits
+    for (const column of columns) {
+      const lastLecture = column[column.length - 1];
+
+      if (!overlaps(current, lastLecture)) {
+        availableColumn = column;
+        break;
+      }
+    }
+
+    // create a new column if none are available
+    if (availableColumn === null) {
+      availableColumn = [];
+      columns.push(availableColumn);
+    }
+
+    availableColumn.push(current);
+  }
+
+  const width = 100 / columns.length;
+  const column = columns.findIndex((current) => current.includes(lecture));
 
   return {
     left: `${column * width}%`,
