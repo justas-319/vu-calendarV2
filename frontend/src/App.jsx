@@ -84,8 +84,9 @@ function App() {
       {/* 
       top: last updated - use it to view when the timetable was updated.
       will have a button to update it 
-      */}
+      
       <Header />
+      */}
 
       <div className="row gy-3 py-3">
         {/* top left: course selector */}
