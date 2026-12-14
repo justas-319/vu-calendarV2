@@ -25,6 +25,7 @@ function SearchSelect({ label, placeholder, items, value, onSelect }) {
         value={value}
         onChange={onSelect}
         onClose={() => setQuery("")}
+        disabled={items.length === 0}
       >
         <ComboboxInput
           className="form-control"
