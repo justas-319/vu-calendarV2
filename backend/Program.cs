@@ -57,7 +57,7 @@ app.MapGet("/api/departments", async (IVuApi vuApi) =>
         .Select(department => new
         {
             name = department.TitleLt,
-            abbreviation = department.AbbreviationLt?.ToLower()
+            abbreviation = department.AbbreviationLt?.ToLower() == "ša" ? "sa" : department.AbbreviationLt?.ToLower()
         });
 });
 
