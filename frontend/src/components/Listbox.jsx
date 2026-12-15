@@ -16,7 +16,7 @@ function SelectListbox({
     <div className="mb-2">
       <div className="form-label mb-1">{label}</div>
 
-      <Listbox value={value} onChange={onChange}>
+      <Listbox value={value} onChange={onChange} disabled={items.length === 0}>
         <ListboxButton className="form-select text-start" aria-label={label}>
           {value ? value.name : placeholder}
         </ListboxButton>
